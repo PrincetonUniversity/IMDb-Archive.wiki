@@ -8,8 +8,6 @@ We will give a brief tutorial on how to write an ILA model using the Python API,
 
 <img src="https://github.com/PrincetonUniversity/ILA-Modeling-Verification/wiki/imgs/aes-top-ila.png" width="300">
 
-We will give a brief tutorial on how to write an ILA model in the Python API, using the AES example described in the arXiv paper. 
-The below figure shows the (partially described) model of the AES ILA.
 
 1. Create an ILA model.
 ``` python
@@ -36,12 +34,12 @@ Boolean (__bit__), bit-vector (__reg__), and array (__mem__).
 
 4. Define the valid and fetch function. 
 ``` python 
-  m.valid = (Cmd != 0) && (InAddr >= 0xFF00) && (InAddr <= 0xFF10)
+  m.valid = (Cmd != 0) & (InAddr >= 0xFF00) & (InAddr <= 0xFF10)
   m.fetch = ila.concat([Cmd, InAddr, InData])
 ```
 
 5. Now let's start defining the instructions. 
-We will take the RD/WR_ADDR instruction as example.
+We will take the RD/WR_ADDR instruction as the example.
 ``` python
   % decode function
   decode_0 = (InAddr == 0xFF02) 
@@ -50,13 +48,11 @@ We will take the RD/WR_ADDR instruction as example.
   next_out_data_0 = ila.ite(Cmd == 0, Addr, 0)
 ```
 
-6. After all instructions are specified, set the decode functions and (cumulated) next state functions.
+6. After all instructions are specified, set the decode functions and (cumulated) next state functions to the ILA model.
 ``` python
-  m.decode_exprs = [decode_0, decode_1, ...] 
-  m.set_next(Addr, next_addr_all) 
-  m.set_next(OutData, next_out_data_all)
+  m.decode_exprs = [decode_0, decode_1, ...] % specify the list of decode functions
+  m.set_next(Addr, next_addr_all)            % the next state function of Addr
+  m.set_next(OutData, next_out_data_all)     % the next state function of OutData
 ```
 
-Other instructions of the AES ILA (as shown in the below figure) are modeled similarly. 
-
-<img src="https://github.com/PrincetonUniversity/ILA-Modeling-Verification/wiki/imgs/AES_ILA.png" width="300">
+This is a simplified tutorial, a complete ILA model of the AES accelerator can be found in [AES-ILA](https://github.com/PrincetonUniversity/ILA-Modeling-Verification/tree/master/AES-RTL-C). 
